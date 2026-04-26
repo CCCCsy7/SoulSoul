@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SoulSoul · Aurora Nova / Build</title>
+<script src="_data.js"></script>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #fafaf8;
+    --text: #0c0c12;
+    --text-2: #3b3f55;
+    --text-3: #7a7f9a;
+    --border: #00000014;
+    --border-strong: #00000022;
+    --surface: #ffffffaa;
+    --surface-strong: #ffffff;
+    --sidebar-bg: #ffffffcc;
+    --grid: rgba(12,12,18,0.05);
+    --blob-blend: multiply;
+    --blob-op: 0.45;
+    --cta-bg: #0c0c12;
+    --cta-text: #ffffff;
+    --accent: #6c5ce7;
+    --input-bg: #ffffff;
+    --row-bg: #ffffffcc;
+  }
+  [data-theme="dark"] {
+    --bg: #07070d;
+    --text: #f5f6ff;
+    --text-2: #b8bce0;
+    --text-3: #7e83b3;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.16);
+    --surface: rgba(255,255,255,0.025);
+    --surface-strong: rgba(255,255,255,0.05);
+    --sidebar-bg: rgba(255,255,255,0.02);
+    --grid: rgba(255,255,255,0.04);
+    --blob-blend: screen;
+    --blob-op: 0.35;
+    --cta-bg: #0e0e1a;
+    --cta-text: #ffffff;
+    --accent: #a8acff;
+    --input-bg: rgba(255,255,255,0.025);
+    --row-bg: rgba(255,255,255,0.02);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, "Inter", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; height: 100vh; overflow: hidden; transition: background 0.25s ease, color 0.25s ease; }
+  a { color: inherit; text-decoration: none; }
+  .font-display { font-family: "Inter", sans-serif; }
+  .root { display: flex; height: 100vh; position: relative; overflow: hidden; }
+  .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse at 30% 0%, black 0%, transparent 70%); -webkit-mask-image: radial-gradient(ellipse at 30% 0%, black 0%, transparent 70%); pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(130px); pointer-events: none; mix-blend-mode: var(--blob-blend); opacity: var(--blob-op); }
+  @keyframes drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-40px) scale(1.15); } }
+  @keyframes scan { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+  .sidebar { width: 380px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; backdrop-filter: blur(20px); position: relative; z-index: 2; }
+  .canvas { flex: 1; padding: 32px 40px; overflow-y: auto; position: relative; z-index: 2; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); font-weight: 700; }
+  .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; transition: all 0.25s; backdrop-filter: blur(14px); }
+  .card:hover { background: var(--surface-strong); border-color: var(--border-strong); transform: translateY(-3px); box-shadow: 0 24px 50px -28px rgba(108,92,231,0.35); }
+  .soul-row { display: flex; align-items: center; gap: 14px; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--row-bg); cursor: pointer; transition: all 0.2s; }
+  .soul-row:hover { background: rgba(108,92,231,0.08); border-color: rgba(108,92,231,0.45); transform: translateX(4px); }
+  .soul-row.active { background: rgba(108,92,231,0.12); border-color: rgba(108,92,231,0.5); }
+  .build-cta { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 10px; padding: 15px 38px; border-radius: 100px; font-weight: 700; font-size: 15px; color: var(--cta-text); background: var(--cta-bg); border: none; cursor: pointer; box-shadow: 0 14px 40px -12px rgba(108,92,231,0.45); }
+  .build-cta::before { content: ""; position: absolute; inset: -2px; border-radius: 100px; padding: 2px; background: linear-gradient(120deg, #ff5757, #6c5ce7, #00d4ff, #ff5757); background-size: 300% 100%; animation: scan 4s linear infinite; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; z-index: -1; }
+  input[type=text] { font-family: inherit; background: var(--input-bg); color: var(--text); }
+  .pill { padding: 5px 12px; border-radius: 100px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s; border: 1px solid var(--border-strong); background: transparent; color: var(--text-3); font-family: inherit; }
+  .pill.active { background: rgba(108,92,231,0.12); border-color: rgba(108,92,231,0.5); color: var(--accent); }
+  .preview-chrome { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-3); font-family: ui-monospace, monospace; }
+  .theme-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 100px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); cursor: pointer; font-family: ui-monospace, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; backdrop-filter: blur(8px); transition: all 0.2s; }
+  .theme-toggle:hover { background: var(--surface-strong); color: var(--text); }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+  <div class="root">
+    <div class="grid-bg"></div>
+    <div class="blob" style="width: 540px; height: 540px; top: -160px; left: 200px; background: #6c5ce7;"></div>
+    <div class="blob" style="width: 480px; height: 480px; bottom: -120px; right: -50px; background: #ff5757;"></div>
+
+    <div class="sidebar">
+      <div style="padding: 22px 22px 18px; border-bottom: 1px solid var(--border);">
+        <div class="top-bar">
+          <a href="index.html" class="preview-chrome" id="back"></a>
+          <button class="theme-toggle" id="theme-toggle"></button>
+        </div>
+        <h2 class="font-display" style="font-size: 22px; display: flex; align-items: center; gap: 10px; margin: 0 0 16px; letter-spacing: -0.5px; font-weight: 800;">
+          <div style="width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #ff5757, #6c5ce7); display: flex; align-items: center; justify-content: center; color: #fff;" id="title-icon"></div>
+          Souls
+        </h2>
+        <div style="position: relative; margin-bottom: 14px;">
+          <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3);" id="search-icon"></span>
+          <input type="text" placeholder="Search starred & hub..." style="width: 100%; padding: 11px 14px 11px 38px; border-radius: 12px; border: 1px solid var(--border-strong); font-size: 13.5px; outline: none;" />
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;" id="cats"></div>
+      </div>
+      <div style="flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
+        <div id="souls-list"></div>
+      </div>
+    </div>
+
+    <div class="canvas">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <div class="mono" style="margin-bottom: 6px;">// Workbench · <span id="canvas-count">2</span> souls</div>
+          <h1 class="font-display" style="font-size: 40px; letter-spacing: -1.2px; display: flex; align-items: center; gap: 12px; margin: 0; font-weight: 800;">
+            <span style="color: #ff5757;" id="hero-flask"></span> Remix
+          </h1>
+        </div>
+        <button style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 100px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; backdrop-filter: blur(8px); cursor: pointer; font-family: inherit;">
+          <span id="hist-icon"></span> History
+        </button>
+      </div>
+
+      <div id="canvas-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; margin-bottom: 28px;"></div>
+
+      <div class="card" style="display: flex; align-items: center; gap: 16px; padding: 20px 24px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-right: auto;">
+          <span style="color: var(--accent);" id="toggle-icon"></span>
+          <span style="font-size: 13.5px; font-weight: 700; color: var(--accent);">Auto-resolve</span>
+          <div style="width: 18px; height: 18px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-3);" id="info-icon"></div>
+        </div>
+        <button class="build-cta">
+          <span id="build-flask"></span> Merge <span id="build-count">2</span> Souls
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const S = window.SS;
+const I = S.icon;
+
+const root = document.documentElement;
+const toggle = document.getElementById("theme-toggle");
+function setTheme(t) {
+  root.dataset.theme = t;
+  toggle.innerHTML = (t === "dark" ? I("sun", 11) + " Light" : I("moon", 11) + " Dark");
+  try { localStorage.setItem("ss-theme", t); } catch (e) {}
+}
+let saved = "light";
+try { saved = localStorage.getItem("ss-theme") || "light"; } catch (e) {}
+setTheme(saved);
+toggle.onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+
+document.getElementById("back").innerHTML = I("arrowLeft", 11) + " All prototypes";
+document.getElementById("title-icon").innerHTML = I("star", 16);
+document.getElementById("search-icon").innerHTML = I("search", 14);
+document.getElementById("hero-flask").innerHTML = I("flask", 28);
+document.getElementById("hist-icon").innerHTML = I("history", 14);
+document.getElementById("toggle-icon").innerHTML = I("toggle", 22);
+document.getElementById("info-icon").innerHTML = I("info", 10);
+document.getElementById("build-flask").innerHTML = I("flask", 16);
+
+const CATEGORIES = [
+  { id: "all", label: "All" },
+  { id: "fictional", label: "Fictional" },
+  { id: "historical", label: "Historical" },
+  { id: "professional", label: "Professional" },
+  { id: "soulsoul-original", label: "Original" },
+];
+let activeCat = "all";
+const cats = document.getElementById("cats");
+function renderCats() {
+  cats.innerHTML = "";
+  CATEGORIES.forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "pill" + (activeCat === c.id ? " active" : "");
+    b.textContent = c.label;
+    b.onclick = () => { activeCat = c.id; renderCats(); };
+    cats.appendChild(b);
+  });
+}
+renderCats();
+
+let canvas = [
+  { ...S.MOCK_STARRED[0], weight: 60 },
+  { ...S.MOCK_STARRED[2], weight: 40 },
+];
+
+function renderSoulsList() {
+  const list = document.getElementById("souls-list");
+  list.innerHTML = "";
+  S.MOCK_STARRED.forEach((s) => {
+    const onCanvas = canvas.some((c) => c.id === s.id);
+    const row = document.createElement("div");
+    row.className = "soul-row" + (onCanvas ? " active" : "");
+    row.style.marginBottom = "8px";
+    row.innerHTML =
+      '<div style="width: 40px; height: 40px; border-radius: 11px; background: ' + s.gradient + '; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">' + s.emoji + '</div>' +
+      '<div style="flex: 1; min-width: 0;">' +
+        '<div style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + s.name + '</div>' +
+        '<div style="font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + s.desc + '</div>' +
+      '</div>' +
+      (onCanvas ? '<div style="width: 8px; height: 8px; border-radius: 50%; background: #00cc6e; box-shadow: 0 0 8px #00cc6e;"></div>' : '<span style="color: var(--text-3);">' + I("plus", 14) + '</span>');
+    row.onclick = () => {
+      if (!onCanvas) {
+        canvas.push({ ...s, weight: 50 });
+        renderCanvas();
+        renderSoulsList();
+      }
+    };
+    list.appendChild(row);
+  });
+}
+renderSoulsList();
+
+function renderCanvas() {
+  const grid = document.getElementById("canvas-grid");
+  grid.innerHTML = "";
+  canvas.forEach((item) => {
+    const c = document.createElement("div");
+    c.className = "card";
+    c.innerHTML =
+      '<button class="x-btn" style="position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(255,87,87,0.12); color: #ff5757; cursor: pointer; display: flex; align-items: center; justify-content: center;">' + I("x", 13) + '</button>' +
+      '<div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">' +
+        '<div style="width: 52px; height: 52px; border-radius: 14px; background: ' + item.gradient + '; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; box-shadow: 0 12px 30px -12px rgba(108,92,231,0.5);">' + item.emoji + '</div>' +
+        '<div style="flex: 1; min-width: 0;">' +
+          '<div class="font-display" style="font-size: 17px; letter-spacing: -0.3px; font-weight: 800;">' + item.name + '</div>' +
+          '<div style="font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 1px; font-family: monospace; margin-top: 2px;">' + item.category + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">' +
+        '<span style="font-size: 10px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 1px;">Importance</span>' +
+        '<div style="flex: 1; height: 4px; border-radius: 4px; background: var(--border); position: relative; overflow: hidden;">' +
+          '<div style="width: ' + item.weight + '%; height: 100%; background: linear-gradient(90deg, #ff5757, #6c5ce7, #00d4ff); border-radius: 4px;"></div>' +
+        '</div>' +
+        '<span class="font-display" style="font-size: 16px; min-width: 38px; text-align: right; font-weight: 800;">' + item.weight + '%</span>' +
+      '</div>';
+    c.querySelector(".x-btn").onclick = () => {
+      canvas = canvas.filter((x) => x.id !== item.id);
+      renderCanvas();
+      renderSoulsList();
+    };
+    grid.appendChild(c);
+  });
+
+  const add = document.createElement("button");
+  add.style.cssText = "background: transparent; border: 1.5px dashed var(--border-strong); border-radius: 18px; padding: 30px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--text-3); cursor: pointer; min-height: 180px; transition: all 0.2s; font-family: inherit;";
+  add.onmouseenter = () => { add.style.borderColor = "rgba(108,92,231,0.6)"; add.style.color = "var(--accent)"; };
+  add.onmouseleave = () => { add.style.borderColor = "var(--border-strong)"; add.style.color = "var(--text-3)"; };
+  add.innerHTML =
+    '<div style="width: 50px; height: 50px; border-radius: 14px; background: var(--surface-strong); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;">' + I("plus", 22) + '</div>' +
+    '<span style="font-size: 13.5px; font-weight: 700;">Add Custom</span>' +
+    '<div style="display: flex; gap: 6px;">' +
+      '<span style="font-size: 10px; padding: 3px 9px; border-radius: 100px; background: rgba(108,92,231,0.12); color: #6c5ce7; font-family: monospace;">' + I("globe", 9) + ' URL</span>' +
+      '<span style="font-size: 10px; padding: 3px 9px; border-radius: 100px; background: rgba(0,184,148,0.12); color: #00b894; font-family: monospace;">' + I("sparkles", 9) + ' Desc</span>' +
+      '<span style="font-size: 10px; padding: 3px 9px; border-radius: 100px; background: rgba(255,87,87,0.12); color: #ff5757; font-family: monospace;">' + I("paste", 9) + ' Paste</span>' +
+    '</div>';
+  grid.appendChild(add);
+
+  document.getElementById("canvas-count").textContent = canvas.length;
+  document.getElementById("build-count").textContent = canvas.length;
+}
+renderCanvas();
+</script>
+</body>
+</html>

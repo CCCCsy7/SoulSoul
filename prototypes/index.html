@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SoulSoul · UI Prototypes</title>
+<script src="_data.js"></script>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #fafaf8;
+    --text: #0c0c12;
+    --text-2: #3b3f55;
+    --text-3: #7a7f9a;
+    --border: #00000014;
+    --border-strong: #00000022;
+    --surface: #ffffff;
+    --grid: rgba(12,12,18,0.05);
+    --blob-blend: multiply;
+    --blob-op: 0.4;
+    --accent: #6c5ce7;
+  }
+  [data-theme="dark"] {
+    --bg: #07070d;
+    --text: #f5f6ff;
+    --text-2: #b8bce0;
+    --text-3: #7e83b3;
+    --border: rgba(255,255,255,0.1);
+    --border-strong: rgba(255,255,255,0.2);
+    --surface: rgba(255,255,255,0.04);
+    --grid: rgba(255,255,255,0.04);
+    --blob-blend: screen;
+    --blob-op: 0.3;
+    --accent: #a8acff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, "Inter", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; transition: background 0.25s ease, color 0.25s ease; }
+  .root { position: relative; min-height: 100vh; overflow: hidden; }
+  .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(ellipse at 50% 30%, black 25%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 25%, transparent 75%); pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(120px); pointer-events: none; mix-blend-mode: var(--blob-blend); opacity: var(--blob-op); }
+  @keyframes drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.15); } }
+  .wrap { position: relative; max-width: 1100px; margin: 0 auto; padding: 56px 32px 80px; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 1.6px; color: var(--text-3); font-weight: 600; }
+  h1 { font-size: clamp(48px, 6.5vw, 88px); font-weight: 800; letter-spacing: -2.5px; line-height: 0.95; margin: 18px 0 18px; }
+  .lede { font-size: 17px; line-height: 1.6; max-width: 680px; color: var(--text-2); margin: 0 0 36px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 30px 28px; transition: all 0.25s; backdrop-filter: blur(14px); text-decoration: none; color: inherit; display: block; }
+  .card:hover { border-color: rgba(108,92,231,0.45); transform: translateY(-4px); box-shadow: 0 28px 60px -28px rgba(108,92,231,0.35); }
+  .card h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.8px; margin: 18px 0 6px; }
+  .card p.desc { font-size: 13.5px; line-height: 1.55; color: var(--text-2); margin: 0 0 22px; }
+  .card .arrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--accent); font-family: ui-monospace, monospace; text-transform: uppercase; letter-spacing: 1px; }
+  .preview-icon { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #ff5757, #6c5ce7, #00d4ff); display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 14px 36px -12px rgba(108,92,231,0.4); }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .theme-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 100px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); cursor: pointer; font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; backdrop-filter: blur(8px); transition: all 0.2s; }
+  .theme-toggle:hover { color: var(--text); transform: translateY(-1px); }
+  .colophon { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 0 0; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--border); margin-top: 56px; }
+</style>
+</head>
+<body>
+  <div class="root">
+    <div class="grid-bg"></div>
+    <div class="blob" style="width: 600px; height: 600px; top: -180px; right: -100px; background: #ff5757; animation: drift 18s ease-in-out infinite;"></div>
+    <div class="blob" style="width: 700px; height: 700px; top: 200px; left: -240px; background: #6c5ce7; animation: drift 22s ease-in-out infinite;"></div>
+
+    <div class="wrap">
+      <div class="top-bar">
+        <div class="mono">SoulSoul · Aurora Nova prototype</div>
+        <button class="theme-toggle" id="theme-toggle"></button>
+      </div>
+
+      <h1>Pick a page.</h1>
+      <p class="lede">Aurora Nova is the chosen direction — light by default, with a dark mode toggle in the top-right of every page. All copy is identical to the live site; only the styling changes. Click any card below to view the rendered prototype.</p>
+
+      <div class="grid">
+        <a class="card" href="aurora-landing.html">
+          <div class="preview-icon" id="i-landing"></div>
+          <h2>Landing</h2>
+          <p class="desc">Hero with the gradient headline and the animated bullet column. Trending bento, How It Works, Power Up — all on Aurora.</p>
+          <span class="arrow">View landing →</span>
+        </a>
+
+        <a class="card" href="aurora-build.html">
+          <div class="preview-icon" id="i-build"></div>
+          <h2>Build</h2>
+          <p class="desc">Sidebar workbench with starred souls. Drag-style canvas with importance sliders, gradient build CTA.</p>
+          <span class="arrow">View build →</span>
+        </a>
+
+        <a class="card" href="aurora-user.html">
+          <div class="preview-icon" id="i-user"></div>
+          <h2>User</h2>
+          <p class="desc">Profile dossier with radial-gradient hero, three stat cards, agent sub-account pills, and the published souls grid.</p>
+          <span class="arrow">View user →</span>
+        </a>
+      </div>
+
+      <div class="colophon">
+        <div class="mono">Static HTML — no build step required</div>
+        <div class="mono">— Light + dark · same prototype —</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const I = window.SS.icon;
+
+const root = document.documentElement;
+const toggle = document.getElementById("theme-toggle");
+function setTheme(t) {
+  root.dataset.theme = t;
+  toggle.innerHTML = (t === "dark" ? I("sun", 13) + " Light mode" : I("moon", 13) + " Dark mode");
+  try { localStorage.setItem("ss-theme", t); } catch (e) {}
+}
+let saved = "light";
+try { saved = localStorage.getItem("ss-theme") || "light"; } catch (e) {}
+setTheme(saved);
+toggle.onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+
+document.getElementById("i-landing").innerHTML = I("drama", 26);
+document.getElementById("i-build").innerHTML = I("flask", 26);
+document.getElementById("i-user").innerHTML = I("user", 26);
+</script>
+</body>
+</html>

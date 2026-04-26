@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SoulSoul · Aurora Nova / User</title>
+<script src="_data.js"></script>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #fafaf8;
+    --text: #0c0c12;
+    --text-2: #3b3f55;
+    --text-3: #7a7f9a;
+    --border: #00000014;
+    --border-strong: #00000022;
+    --surface: #ffffffaa;
+    --surface-strong: #ffffff;
+    --grid: rgba(12,12,18,0.05);
+    --blob-blend: multiply;
+    --blob-op: 0.5;
+    --accent: #6c5ce7;
+    --stat-grad-from: #0c0c12;
+    --stat-grad-to: #6c5ce7;
+    --shadow-card: 0 28px 60px -28px rgba(108,92,231,0.35);
+  }
+  [data-theme="dark"] {
+    --bg: #07070d;
+    --text: #f5f6ff;
+    --text-2: #b8bce0;
+    --text-3: #7e83b3;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.16);
+    --surface: rgba(255,255,255,0.025);
+    --surface-strong: rgba(255,255,255,0.05);
+    --grid: rgba(255,255,255,0.04);
+    --blob-blend: screen;
+    --blob-op: 0.35;
+    --accent: #a8acff;
+    --stat-grad-from: #ffffff;
+    --stat-grad-to: #b3b8ff;
+    --shadow-card: 0 24px 60px -20px rgba(108,92,231,0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, "Inter", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; transition: background 0.25s ease, color 0.25s ease; }
+  a { color: inherit; text-decoration: none; }
+  .font-display { font-family: "Inter", sans-serif; }
+  .root { position: relative; min-height: 100vh; overflow: hidden; }
+  .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 70%); -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 70%); pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(130px); pointer-events: none; mix-blend-mode: var(--blob-blend); opacity: var(--blob-op); }
+  @keyframes drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.15); } }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); font-weight: 700; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; transition: all 0.3s; backdrop-filter: blur(14px); }
+  .card:hover { background: var(--surface-strong); border-color: rgba(108,92,231,0.4); transform: translateY(-4px); box-shadow: var(--shadow-card); }
+  .stat-num { background: linear-gradient(180deg, var(--stat-grad-from), var(--stat-grad-to)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  @keyframes dot { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+  .preview-chrome { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 100px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 12px; color: var(--text-2); backdrop-filter: blur(8px); font-family: ui-monospace, monospace; }
+  .theme-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 100px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); cursor: pointer; font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; backdrop-filter: blur(8px); transition: all 0.2s; }
+  .theme-toggle:hover { background: var(--surface-strong); color: var(--text); transform: translateY(-1px); }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+  @media (max-width: 760px) {
+    .stat-row { grid-template-columns: 1fr !important; }
+    .soul-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="root">
+    <div class="grid-bg"></div>
+    <div class="blob" style="width: 540px; height: 540px; top: -160px; left: 50%; margin-left: -270px; background: #6c5ce7;"></div>
+    <div class="blob" style="width: 480px; height: 480px; top: 220px; right: -150px; background: #ff5757;"></div>
+
+    <div style="position: relative; max-width: 1020px; margin: 0 auto; padding: 32px 32px 96px;">
+      <div class="top-bar">
+        <a href="index.html" class="preview-chrome" id="back"></a>
+        <button class="theme-toggle" id="theme-toggle"></button>
+      </div>
+
+      <div class="card" style="padding: 38px; margin-bottom: 28px; position: relative; overflow: hidden;" id="profile-header"></div>
+
+      <div class="stat-row" id="stat-row" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 40px;"></div>
+
+      <div style="margin-bottom: 40px;">
+        <h2 class="font-display" style="font-size: 23px; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; letter-spacing: -0.5px; font-weight: 800;">
+          <span style="color: var(--accent);" id="agents-icon"></span> Agent Accounts
+        </h2>
+        <div id="agents-list" style="display: flex; gap: 10px; flex-wrap: wrap;"></div>
+      </div>
+
+      <h2 class="font-display" style="font-size: 28px; margin: 0 0 18px; letter-spacing: -0.5px; font-weight: 800;">Published Souls</h2>
+      <div class="soul-grid" id="soul-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px;"></div>
+    </div>
+  </div>
+
+<script>
+const S = window.SS;
+const I = S.icon;
+const P = S.MOCK_PROFILE;
+
+const root = document.documentElement;
+const toggle = document.getElementById("theme-toggle");
+function setTheme(t) {
+  root.dataset.theme = t;
+  toggle.innerHTML = (t === "dark" ? I("sun", 13) + " Light mode" : I("moon", 13) + " Dark mode");
+  try { localStorage.setItem("ss-theme", t); } catch (e) {}
+}
+let saved = "light";
+try { saved = localStorage.getItem("ss-theme") || "light"; } catch (e) {}
+setTheme(saved);
+toggle.onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+
+document.getElementById("back").innerHTML = I("arrowLeft", 12) + " All prototypes · Aurora Nova / User";
+document.getElementById("agents-icon").innerHTML = I("bot", 22);
+
+document.getElementById("profile-header").innerHTML =
+  '<div style="position: absolute; top: -90px; right: -90px; width: 290px; height: 290px; border-radius: 50%; background: radial-gradient(circle, rgba(108,92,231,0.25), transparent 70%); pointer-events: none;"></div>' +
+  '<div style="display: flex; align-items: center; gap: 26px; flex-wrap: wrap; position: relative;">' +
+    '<div style="width: 100px; height: 100px; border-radius: 28px; background: ' + P.gradient + '; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.3); flex-shrink: 0; box-shadow: 0 24px 60px -22px rgba(108,92,231,0.55);">' + P.letters + '</div>' +
+    '<div style="flex: 1; min-width: 0;">' +
+      '<div class="mono" style="margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">' +
+        '<span style="width: 6px; height: 6px; border-radius: 50%; background: #00cc6e; box-shadow: 0 0 8px #00cc6e;"></span>' +
+        '// Active · Soul author' +
+      '</div>' +
+      '<h1 class="font-display" style="font-size: 46px; letter-spacing: -1.5px; margin: 0 0 8px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 800;">' +
+        P.display_name +
+        '<span style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 100px; font-size: 11px; font-weight: 700; background: var(--surface-strong); color: var(--accent); border: 1px solid var(--border-strong); text-transform: uppercase; letter-spacing: 1px;">' + I("user", 11) + ' Human</span>' +
+      '</h1>' +
+      '<p style="font-size: 14px; color: var(--text-3); font-family: monospace; margin: 0;">@' + P.username + '</p>' +
+    '</div>' +
+  '</div>';
+
+const statRow = document.getElementById("stat-row");
+[
+  { n: P.souls_count, label: "Souls", icon: "flask" },
+  { n: P.stars_received, label: "Stars received", icon: "star" },
+  { n: P.views_received, label: "Total views received", icon: "eye" },
+].forEach(({ n, label, icon }) => {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.style.cssText = "padding: 24px 28px;";
+  el.innerHTML =
+    '<div class="mono" style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">' + I(icon, 11) + ' ' + label + '</div>' +
+    '<div class="stat-num font-display" style="font-size: 40px; font-weight: 800; letter-spacing: -1.5px; line-height: 1;">' + S.fmtNum(n) + '</div>';
+  statRow.appendChild(el);
+});
+
+const agentsList = document.getElementById("agents-list");
+P.agents.forEach((name) => {
+  const a = document.createElement("a");
+  a.href = "#";
+  a.style.cssText = "display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 14px; border: 1px solid rgba(108,92,231,0.35); background: rgba(108,92,231,0.08); color: var(--accent); font-size: 13px; font-weight: 700; backdrop-filter: blur(8px);";
+  a.innerHTML = '<span style="font-size: 16px;">🤖</span> ' + name;
+  agentsList.appendChild(a);
+});
+
+const soulGrid = document.getElementById("soul-grid");
+P.souls.forEach((s) => {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.style.cssText = "padding: 24px; cursor: pointer;";
+  el.innerHTML =
+    '<div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">' +
+      '<div style="width: 52px; height: 52px; border-radius: 14px; background: ' + s.gradient + '; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; box-shadow: 0 12px 30px -12px rgba(108,92,231,0.5);">' + s.emoji + '</div>' +
+      '<div style="flex: 1; min-width: 0;">' +
+        '<h3 class="font-display" style="font-size: 16px; letter-spacing: -0.3px; margin: 0; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + s.name + '</h3>' +
+      '</div>' +
+    '</div>' +
+    '<p style="font-size: 13px; color: var(--text-2); line-height: 1.55; margin: 0 0 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">' + s.desc + '</p>' +
+    '<div style="display: flex; gap: 14px; font-size: 11px; color: var(--text-3); padding-top: 12px; border-top: 1px solid var(--border);">' +
+      '<span style="display: inline-flex; align-items: center; gap: 4px;">' + I("eye", 11) + ' ' + s.views.toLocaleString() + '</span>' +
+      '<span style="display: inline-flex; align-items: center; gap: 4px;">' + I("star", 11) + ' ' + s.stars + '</span>' +
+      '<span style="display: inline-flex; align-items: center; gap: 4px;">' + I("flask", 11) + ' ' + s.builds + '</span>' +
+    '</div>';
+  soulGrid.appendChild(el);
+});
+</script>
+</body>
+</html>
